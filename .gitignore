@@ -6,7 +6,7 @@ env/
 # Datasets (keep data/README.md tracked, ignore downloaded data files)
 A2_Concrete_Strength/data/*
 !A2_Concrete_Strength/data/README.md
-data/
+/data/
 *.csv
 *.xlsx
 *.zip
