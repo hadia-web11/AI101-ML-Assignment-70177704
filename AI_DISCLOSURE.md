@@ -1,4 +1,21 @@
 # AI Use Disclosure
-## Task A2
-I used Google Antigravity (Gemini 4 Hydrogen) and Claude (Anthropic) for project setup, writing and debugging the notebook code, and drafting and polishing the report text. The following parts were generated or substantially assisted by AI: the notebook cells (setup, EDA, model training, plots, error analysis) and the wording of the report sections. I verified this content by running the notebook from top to bottom and checking every number in the report against the notebook output. All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
-(Disclosures for Tasks B3 and C3 will be added when those tasks are done.)
+
+## Task A2: Concrete Compressive Strength
+
+I used Google Antigravity (Gemini 4 Hydrogen) and Claude (Anthropic). 
+Antigravity generated the notebook code and its Markdown text, including plots, tuning and error analysis, and 
+helped with project and Git setup. Claude rechecked the saved notebook outputs against the assignment brief and
+ drafted the report, including the analysis. I verified this content by re-running the notebook on my computer,
+ reviewing its outputs and comparing the values in the report with them. I take full responsibility for this work.
+
+## Task B3: Clothing Review Star Ratings
+
+I used Google Antigravity (Gemini 4 Hydrogen) and Claude (Anthropic). Antigravity generated the notebook code
+ and its Markdown text, including plots, tuning and error analysis, and helped with project and Git setup.
+ Claude rechecked the saved notebook outputs against the assignment brief, wrote the additional test-set evaluation cell 
+and drafted the report, including the analysis. I verified this content by re-running the notebook on my computer, 
+reviewing its outputs and comparing the values in the report with them. I take full responsibility for this work.
+
+## Task C3: Image Captioning
+
+Not submitted yet. A disclosure will be added here if C3 is submitted.

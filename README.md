@@ -1,57 +1,63 @@
-# AI-101 Machine Learning Assignment — Three Data Modalities
+# AI-101 Machine Learning Assignment: Three Data Modalities
 
 - **Student Name:** Hadia Imran
 - **Roll Number:** 70177704
-- **Section:** BSRAI Section A
-- **Course:** AI-101 Introduction to Artificial Intelligence (The University of Lahore)
+- **Section:** BSRAI, Section A
+- **Course:** AI-101 Introduction to Artificial Intelligence, The University of Lahore
+- **Instructor:** Dr. Muhammad Awais
 
-## Tasks Overview
+## Tasks
 
-| Pool | Task ID | Task Title | Status | Notebook | Report PDF |
-|---|---|---|---|---|---|
-| Pool A (Numerical) | A2 | Concrete Compressive Strength | Completed | [A2_notebook.ipynb](A2_Concrete_Strength/A2_notebook.ipynb) | [70177704_A2_Report.pdf](A2_Concrete_Strength/report/70177704_A2_Report.pdf) |
-| Pool B (Numerical + Text) | B3 | Clothing Review Star Ratings | In progress | — | — |
-| Pool C (Sequence-to-Sequence) | C3 | Image Captioning | In progress | — | — |
+| Pool | Task | Status | Notebook | Report |
+|---|---|---|---|---|
+| A (Numerical) | A2 Concrete Compressive Strength | Done | [A2_notebook.ipynb](A2_Concrete_Strength/A2_notebook.ipynb) | [70177704_A2_Report.pdf](A2_Concrete_Strength/report/70177704_A2_Report.pdf) |
+| B (Numerical + Text) | B3 Clothing Review Star Ratings | Done | [B3_notebook.ipynb](B3_Clothing_Reviews/B3_notebook.ipynb) | [70177704_B3_Report.pdf](B3_Clothing_Reviews/report/70177704_B3_Report.pdf) |
+| C (Sequence-to-Sequence) | C3 Image Captioning | Not done yet | - | - |
+
+No bonus tasks were attempted.
 
 ## Folder Structure
 
 ```text
 AI101-ML-Assignment-70177704/
-├── README.md
-├── AI_DISCLOSURE.md
-├── requirements.txt
-├── .gitignore
-└── A2_Concrete_Strength/
-    ├── A2_notebook.ipynb
-    ├── data/
-    │   └── README.md
-    ├── figures/
-    │   ├── eda_histograms.png
-    │   ├── eda_correlations.png
-    │   ├── eda_scatter_age_wc.png
-    │   ├── predicted_vs_actual.png
-    │   ├── residuals_plot.png
-    │   └── permutation_importance.png
-    └── report/
-        ├── 70177704_A2_Report.pdf
-        └── source/
-            └── 70177704_A2_Report.docx
+|-- README.md
+|-- AI_DISCLOSURE.md
+|-- requirements.txt
+|-- .gitignore
+|-- A2_Concrete_Strength/
+|   |-- A2_notebook.ipynb
+|   |-- data/README.md
+|   |-- figures/
+|   `-- report/
+|       |-- 70177704_A2_Report.pdf
+|       `-- source/
+`-- B3_Clothing_Reviews/
+    |-- B3_notebook.ipynb
+    |-- data/README.md
+    |-- figures/
+    `-- report/
+        |-- 70177704_B3_Report.pdf
+        `-- source/
 ```
 
 ## How to Run
 
-1. Make sure **Python 3.11** is installed.
+1. Install Python 3.11.
 2. Create and activate a virtual environment:
    ```bash
    python -m venv .venv
    # Windows:
    .venv\Scripts\activate
-   # macOS/Linux:
-   source .venv/bin/activate
    ```
-3. Install dependencies:
+3. Install the packages:
    ```bash
    pip install -r requirements.txt
    ```
-4. Open [A2_notebook.ipynb](A2_Concrete_Strength/A2_notebook.ipynb) in Jupyter or VS Code (selecting the `.venv` kernel) and click **Run All**.
-5. **Dataset:** The Concrete Compressive Strength dataset is loaded directly in Python using `ucimlrepo` (`fetch_ucirepo(id=165)`). No dataset files are committed to this repository (see [A2_Concrete_Strength/data/README.md](A2_Concrete_Strength/data/README.md)).
+4. Open a notebook in Jupyter or VS Code (choose the `.venv` kernel) and click **Run All**.
+
+**Data**
+
+- **A2:** loaded in the notebook with `ucimlrepo` (`fetch_ucirepo(id=165)`). No data file is needed.
+- **B3:** download the CSV from Kaggle (nicapotato/womens-ecommerce-clothing-reviews) and put it in `B3_Clothing_Reviews/data/`. See `B3_Clothing_Reviews/data/README.md`.
+
+Datasets are not committed to this repository.
