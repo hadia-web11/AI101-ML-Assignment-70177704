@@ -76,10 +76,12 @@ MLP E & $5.77\pm0.51$ & 4.36 & 6.10 & 0.875\\\bottomrule
 \end{tabular}\end{table}
 \begin{figure*}[t]\centering
 \includegraphics[width=0.82\textwidth]{res.png}
-\caption{Test residuals (actual minus predicted): linear baseline and selected model.}
+\caption{Test residuals (actual minus predicted): linear baseline and selected model.}\label{fig:res}
 \end{figure*}
+\begin{center}\includegraphics[width=0.82\linewidth]{pva.png}
+\captionof{figure}{Predicted against actual strength on the test set (selected model).}\end{center}
 \subsection{Analysis}
-\textbf{Why the linear baseline under-performs.} It assumes strength is a linear, additive function of the inputs. The curved relationship with age and interactions between ingredients violate this assumption. In Fig.~2 the baseline residuals are widely spread and tend to be negative at the lowest predictions, showing systematic error. Their spread also grows with the prediction, suggesting non-constant variance.
+\textbf{Why the linear baseline under-performs.} It assumes strength is a linear, additive function of the inputs. The curved relationship with age and interactions between ingredients violate this assumption. In Fig.~\ref{fig:res} the baseline residuals are widely spread and tend to be negative at the lowest predictions, showing systematic error. Their spread also grows with the prediction, suggesting non-constant variance.
 
 \textbf{Engineered features.} They lowered CV RMSE for all five models, but by very different amounts. Linear Regression gained most (10.20 to 6.85), because $\log(\text{age})$ and the ratio express non-linear effects it cannot build itself. Polynomial Ridge also gained clearly (6.09 to 5.23). The gains for Gradient Boosting (4.72 to 4.60) and Random Forest (5.35 to 5.17) are smaller than the fold-to-fold standard deviation, so they are not clear improvements; trees can already split on non-linear thresholds. For the MLP, test MAE was slightly worse with the features (4.36 against 4.31).
 
