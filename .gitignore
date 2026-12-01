@@ -1,0 +1,26 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Datasets (keep data/README.md tracked, ignore downloaded data files)
+A2_Concrete_Strength/data/*
+!A2_Concrete_Strength/data/README.md
+data/
+*.csv
+*.xlsx
+*.zip
+
+# Large model files (> 50 MB)
+*.pt
+*.pth
+*.h5
+*.pkl
+*.joblib
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Python cache
+__pycache__/
+*.py[cod]
