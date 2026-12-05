@@ -1,0 +1,108 @@
+\documentclass[10pt,a4paper,twocolumn]{article}
+\usepackage[top=1.5cm,bottom=1.5cm,left=1.5cm,right=1.5cm,columnsep=0.6cm]{geometry}
+\usepackage{times,graphicx,booktabs,amsmath,microtype,url,caption,titlesec}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf,skip=2pt}
+\titleformat{\section}{\normalsize\bfseries\scshape}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries\itshape}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{5pt}{2pt}
+\titlespacing*{\subsection}{0pt}{3pt}{1pt}
+\setlength{\parskip}{0pt}\setlength{\parindent}{1em}
+\setlength{\textfloatsep}{5pt plus 2pt}\setlength{\floatsep}{4pt}\setlength{\intextsep}{4pt}
+\pagestyle{empty}
+\begin{document}
+\twocolumn[{\centering
+{\scriptsize THE UNIVERSITY OF LAHORE $\bullet$ DEPARTMENT OF INTELLIGENT SYSTEMS $\bullet$ AI-101 INTRODUCTION TO ARTIFICIAL INTELLIGENCE}\\[3pt]
+{\Large\bfseries Task A3: Dry Bean Variety Recognition from Shape Features}\\[3pt]
+Hadia Imran \;|\; Roll No.\ 70177704 \;|\; Section A (BSRAI)\\
+{\small Repository: \url{https://github.com/hadia-web11/AI101-ML-Assignment-70177704} \;|\; Instructor: Dr.\ Muhammad Awais, AI Architect}\\[6pt]}]
+\small
+\section{Introduction}
+Sorting dry beans by variety is slow work by eye, and a mixed seed lot loses value. I wanted to see how well simple shape measurements alone can tell seven varieties apart. I trained four classifiers on the 16 shape features of 13,611 beans: logistic regression, an RBF SVM, a random forest and a small MLP. I also checked how class weighting and PCA change the result. The SVM with balanced class weights was picked on the validation set and reached a test macro-F1 of 0.9339, but all four models ended within 0.0034 of each other, and most of the remaining mistakes are Dermason beans labelled as Sira.
+
+\section{Problem Statement}
+Each example is one bean, described by $x\in\mathbb{R}^{16}$ (12 size/shape measurements and 4 shape factors). The goal is to learn $f:x\mapsto y$ with $y\in\{$Barbunya, Bombay, Cali, Dermason, Horoz, Seker, Sira$\}$, a 7-class classification task. Success is macro-F1, because it gives every variety the same weight even though the classes range from 522 to 3,546 beans. The main constraint is this imbalance (Dermason is about 6.8 times larger than Bombay). I also report accuracy and weighted-F1.
+
+\section{Dataset Used}
+I used the Dry Bean Dataset from the UCI Machine Learning Repository (id 602) by Koklu and Ozkan \cite{koklu}, released under the CC BY 4.0 licence \cite{uci}. Images of 13,611 grains from seven registered varieties were segmented, and 16 features (12 dimensions and 4 shape factors) were extracted from each grain. The file has no missing values, and I removed no rows. It does contain 68 duplicate rows. The assignment does not ask for their removal, so I kept them; because the split is random, a few test beans may have an identical twin in the training set, which could flatter the scores slightly. I standardised the features with a scaler fitted on the training split only.
+
+\section{Dataset Statistics}
+\begin{table}[h]\centering\caption{Dataset statistics (all from the notebook).}\label{t:stats}
+\footnotesize\begin{tabular}{@{}p{3.1cm}p{4.9cm}@{}}\toprule
+Property & Value\\\midrule
+Samples (after cleaning) & 13,611 (no rows removed)\\
+Features (numeric / cat. / text) & 16 / 0 / 0\\
+Target: classes & 7; Dermason 3,546 (26.05\%) to Bombay 522 (3.84\%)\\
+Missing values & 0\%; duplicate rows 68 (kept)\\
+Train / validation / test & 9,527 / 2,042 / 2,042\\
+Area range (mean) & 20,420 to 254,616 (53,048)\\\bottomrule
+\end{tabular}\end{table}
+\begin{figure}[h]\centering\includegraphics[width=\columnwidth]{figures/eda_combo.png}
+\caption{EDA. Left: class counts. Right: PCA of the training beans (PC1 55.5\%, PC2 26.4\% of variance). Bombay sits apart; Dermason and Sira overlap.}\label{f:eda}\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+This is supervised multi-class classification. Logistic regression is the linear baseline, the RBF SVM is a flexible kernel model, the random forest handles non-linear interactions without needing scaling, and the MLP is a small neural network. The correlation matrix on the training split shows 15 feature pairs with $|r|>0.95$ (for example Area and ConvexArea, $r=1.000$), so I expected the features to compress well under PCA.
+\subsection{Data Split Approach}
+I made a stratified 70/15/15 train/validation/test split with seed 42, so every variety keeps its share in each part. The scaler and the PCA were fitted on the training split only, and the correlation, ANOVA and PCA plots in the EDA also use training data only. Hyperparameters, and the choice between \texttt{class\_weight} None and balanced, were chosen on the validation set. Each chosen model was refitted on the training split and scored once on the test set.
+\subsection{Parameter Settings}
+Everything ran on a Kaggle notebook using 4 CPU cores (no GPU); the full notebook took 2.7 minutes. Table~\ref{t:hp} lists the grids and the values selected on validation. The MLP uses early stopping and has no class-weight option in scikit-learn \cite{sklearn}.
+\begin{table}[h]\centering\caption{Hyperparameter settings (grid search on the validation set).}\label{t:hp}
+\scriptsize\begin{tabular}{@{}p{1.15cm}p{3.7cm}p{3.1cm}@{}}\toprule
+Model & Search space & Selected\\\midrule
+LogReg & $C\in\{0.01,0.1,1,10,100\}$ & $C=10$, no weights\\
+SVM (RBF) & $C\in\{1,10,100\}$, $\gamma\in\{$scale, 0.01, 0.1$\}$ & $C=100$, $\gamma=0.01$, balanced\\
+Random forest & trees $\{200,400\}$, depth $\{$None, 20$\}$, min leaf $\{1,3\}$ & depth 20, min leaf 1, trees [fill], balanced\\
+MLP & hidden $\{(64),(128,64)\}$, $\alpha\in\{10^{-4},10^{-2}\}$ & $(128,64)$, $\alpha=10^{-4}$\\\bottomrule
+\end{tabular}\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+Table~\ref{t:res} compares the four tuned models on the same 2,042 test beans, and Table~\ref{t:cls} gives per-class scores for the SVM, which had the best validation macro-F1.
+\begin{table}[h]\centering\caption{Test-set results. Best value in bold.}\label{t:res}
+\footnotesize\begin{tabular}{@{}lcccc@{}}\toprule
+Model & Val F1 & Accuracy & Macro-F1 & Weighted-F1\\\midrule
+Logistic Regression & .9379 & .9182 & .9305 & .9184\\
+SVM (RBF) & \textbf{.9420} & \textbf{.9226} & \textbf{.9339} & \textbf{.9229}\\
+Random Forest & .9348 & .9212 & .9326 & .9212\\
+MLP & .9375 & .9221 & .9338 & .9221\\\bottomrule
+\end{tabular}\end{table}
+\begin{table}[h]\centering\caption{Per-class results of the SVM on the test set.}\label{t:cls}
+\footnotesize\begin{tabular}{@{}lcccc@{}}\toprule
+Variety & Precision & Recall & F1 & Support\\\midrule
+Barbunya & .9231 & .9045 & .9137 & 199\\
+Bombay & 1.0000 & 1.0000 & 1.0000 & 78\\
+Cali & .9265 & .9265 & .9265 & 245\\
+Dermason & .9459 & .8872 & .9156 & 532\\
+Horoz & .9524 & .9689 & .9605 & 289\\
+Seker & .9444 & .9507 & .9475 & 304\\
+Sira & .8424 & .9063 & .8732 & 395\\\bottomrule
+\end{tabular}\end{table}
+\begin{figure*}[t]\centering\includegraphics[width=0.78\textwidth]{figures/boxplots_top5.png}
+\caption{Box plots of the five features with the highest ANOVA F-score (training split). Bombay is far larger than the other varieties; Dermason is the smallest, with Sira and Seker just above it.}\label{f:box}\end{figure*}
+\begin{figure}[h]\centering\includegraphics[width=0.74\columnwidth]{figures/confusion_matrix.png}
+\caption{Confusion matrix of the SVM on the test set (counts).}\label{f:cm}\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.74\columnwidth]{figures/macro_f1_vs_k.png}
+\caption{Macro-F1 of the SVM trained on the first $k$ PCA components.}\label{f:k}\end{figure}
+
+\subsection{Analysis}
+\textbf{Which model, and how sure am I?} The SVM won on validation (0.9420) and on test (macro-F1 0.9339, accuracy 0.9226). The MLP (0.9338), random forest (0.9326) and logistic regression (0.9305) are all very close. With one split, one seed and 2,042 test beans, I cannot say the SVM is truly better than the MLP; the safest reading is that all four reach about 93\% macro-F1 on these features.
+
+\textbf{Confusions.} The biggest error is Dermason predicted as Sira, 54 of 532 beans (10.2\%), while only 20 of 395 Sira beans (5.1\%) went the other way. That is why Sira has the lowest precision (0.8424) and F1 (0.8732). The box plots show why: Dermason is the smallest variety and Sira and Seker sit just above it, so their size distributions touch, and the PCA plot shows Dermason and Sira overlapping heavily. Barbunya and Cali, which have similar sizes, are the second pair (12 and 10 errors). Bombay beans are far larger than all others (median area roughly 170,000, while every other variety has a median under 80,000), and all 78 were classified correctly.
+
+\textbf{Class weighting.} On the validation set, balanced weights moved macro-F1 by $+0.0013$ for the SVM (0.9407 to 0.9420), $+0.0010$ for the random forest (0.9338 to 0.9348) and $-0.0018$ for logistic regression (0.9379 to 0.9361). Accuracy changed by $+0.0015$, $0.0000$ and $-0.0030$. These changes are tiny and point in different directions, so I see no clear benefit; only logistic regression paid a (small) accuracy cost. A likely reason is that the rarest class, Bombay, is already easy to separate, and the real errors are between two large classes.
+
+\textbf{PCA.} Using the first $k=2,4,8,16$ components, test macro-F1 was 0.8722, 0.8968, 0.9339 and 0.9339. Eight components keep 99.93\% of the variance and match the full-feature score, and they were the smallest tested $k$ whose validation macro-F1 stayed above 98\% of the full value (0.9232); $k=4$ reached only 0.8966. Because I tested only four values, the true minimum may lie between 5 and 8.
+
+\textbf{Limitations.} One split and one seed, no cross-validation, small tuning grids, 68 duplicates kept, and only extracted features rather than images.
+
+\section{Conclusion}
+All four models reached about 93\% macro-F1, and the RBF SVM was marginally best, though not clearly better than the MLP. Bombay was always found, while Dermason versus Sira remains the main weakness, and class weighting made little difference. Next I would add cross-validation and repeated seeds, remove the duplicates, and look for features that separate Dermason from Sira.
+
+\section*{AI Use Disclosure}
+I used Claude (Anthropic) and GPT for Task A3, to help write the notebook code and to draft and polish the analysis, conclusion and wording of this report. The notebook cells and report sections that Claude and GPT helped with are the code and I did analysis and from gpt I wrote the text. I ran the notebook myself on Kaggle and checked every number in the tables and text against the saved notebook outputs. All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
+\bibitem{koklu} M. Koklu and I. A. Ozkan, ``Multiclass classification of dry beans using computer vision and machine learning techniques,'' \emph{Computers and Electronics in Agriculture}, vol. 174, 105507, 2020. doi:10.1016/j.compag.2020.105507
+\bibitem{uci} ``Dry Bean Dataset,'' UCI Machine Learning Repository, 2020, CC BY 4.0. \url{https://archive.ics.uci.edu/dataset/602/dry+bean+dataset}
+\bibitem{sklearn} F. Pedregosa et al., ``Scikit-learn: Machine learning in Python,'' JMLR, vol. 12, pp. 2825--2830, 2011.
+\end{thebibliography}
+\end{document}
