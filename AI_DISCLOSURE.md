@@ -10,4 +10,5 @@ I used Google Antigravity (Gemini 4 Hydrogen) and Claude (Anthropic). Antigravit
 
 
 ## Task C3
-I used Claude (Anthropic) for this task. Claude wrote the notebook code (data loading, caption cleaning, feature extraction, the CNN-LSTM models, greedy and beam-search decoding, BLEU evaluation and the error-analysis helper statistics), tested it on synthetic data, and helped draft and polish the report text. The following parts were generated or substantially assisted by AI: the notebook code cells and the report wording. I ran the notebook from top to bottom myself on a Kaggle Notebook (Tesla T4 GPU) and did the annalysis by myself, and I verified this content by checking every number in the report tables and text against the saved notebook outputs. I take full responsibility for this work.
+I used Claude (Anthropic) for Task C3: it wrote the notebook code and the analysis helper statistics, tested the code on synthetic
+data, and helped draft and polish this report.The following parts were generated or substantially assisted by AI: the notebook code cells and the report wording. I ran the notebook on Kaggle (Tesla T4) myself. I verified the content by checking every number in the tables and text against the saved notebook outputs. I take full responsibility for this work. 
