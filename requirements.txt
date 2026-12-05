@@ -19,4 +19,5 @@ sacremoses
 sentencepiece       
 sacrebleu           
 arabic-reshaper    
-python-bidi         
+python-bidi 
+lightgbm        
