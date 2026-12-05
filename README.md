@@ -10,7 +10,8 @@
 
 | Pool | Task | Notebook | Report |
 |---|---|---|---|
-| A | A2: Concrete Compressive Strength (tabular regression) | [Notebook](A2_Concrete_Strength/A2_notebook.ipynb) | [PDF](A2_Concrete_Strength/report/70177704_A2_Report.pdf) |
+| A | A1 Breast Cancer Diagnosis (bonus) | A1_Breast_Cancer/A1_notebook.ipynb | A1_Breast_Cancer/report/70177704_A1_Report.pdf
+      A2: Concrete Compressive Strength (tabular regression) | [Notebook](A2_Concrete_Strength/A2_notebook.ipynb) | [PDF](A2_Concrete_Strength/report/70177704_A2_Report.pdf) |
 | B | B3: Clothing Review Star Ratings (text classification) | [Notebook](B3_Clothing_Reviews/B3_notebook.ipynb) | [PDF](B3_Clothing_Reviews/report/70177704_B3_Report.pdf) |
 | C | C3: Image Captioning, CNN encoder + LSTM decoder (Flickr8k) | [Notebook](C3_Image_Captioning/C3_notebook.ipynb) | [PDF](C3_Image_Captioning/report/70177704_C3_Report.pdf) |
 
