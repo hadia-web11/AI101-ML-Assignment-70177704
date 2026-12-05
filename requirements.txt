@@ -12,4 +12,11 @@ torchvision
 nltk
 kagglehub
 pillow
-openpyxl 
+tqdm
+datasets            
+transformers        
+sacremoses         
+sentencepiece       
+sacrebleu           
+arabic-reshaper    
+python-bidi         
