@@ -1,0 +1,104 @@
+\documentclass[10pt,a4paper,twocolumn]{article}
+\usepackage[top=1.5cm,bottom=1.5cm,left=1.5cm,right=1.5cm,columnsep=0.6cm]{geometry}
+\usepackage{times,graphicx,booktabs,amsmath,microtype,url,caption,titlesec}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf,skip=2pt}
+\titleformat{\section}{\normalsize\bfseries\scshape}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries\itshape}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{5pt}{2pt}
+\titlespacing*{\subsection}{0pt}{3pt}{1pt}
+\setlength{\parskip}{0pt}\setlength{\parindent}{1em}
+\setlength{\textfloatsep}{5pt plus 2pt}\setlength{\floatsep}{4pt}\setlength{\intextsep}{4pt}
+\pagestyle{empty}
+\begin{document}
+\twocolumn[{\centering
+{\scriptsize THE UNIVERSITY OF LAHORE $\bullet$ DEPARTMENT OF INTELLIGENT SYSTEMS $\bullet$ AI-101 INTRODUCTION TO ARTIFICIAL INTELLIGENCE}\\[3pt]
+{\Large\bfseries Task C1: English-to-Urdu Neural Machine Translation}\\[3pt]
+Hadia Imran \;|\; Roll No.\ 70177704 \;|\; Section A (BSRAI)\\
+{\small Repository: \url{https://github.com/hadia-web11/AI101-ML-Assignment-70177704} \;|\; Instructor: Dr.\ Muhammad Awais, AI Architect}\\[6pt]}]
+\small
+\section{Introduction}
+English and Urdu are very different: Urdu is written right to left, puts the verb at the end of the sentence and has many word forms, so translating word by word does not work. I cleaned the noisy OPUS-100 English--Urdu corpus, trained a bidirectional GRU encoder--decoder with Bahdanau attention from scratch on 80,000 pairs, and compared it with the pretrained MarianMT model \texttt{opus-mt-en-ur} on the 2,000 official test pairs. With beam search my model reached sacreBLEU 6.65 and chrF 22.99, against 25.54 and 46.24 for MarianMT, a gap of about 3.8$\times$ in BLEU.
+
+\section{Problem Statement}
+Given an English sentence $x=(x_1,\dots,x_T)$ of subword tokens, generate an Urdu sentence $y=(y_1,\dots,y_{T'})$ by modelling $p(y\mid x)=\prod_t p(y_t\mid y_{<t},x)$. This is supervised sequence-to-sequence learning (text $\to$ text). Success is corpus sacreBLEU and chrF on the 2,000 test pairs. The constraints are noisy web and subtitle data, many rare word forms in Urdu, and a single free GPU.
+
+\section{Dataset Used}
+OPUS-100 English--Urdu \cite{zhang}, from Hugging Face (\texttt{Helsinki-NLP/opus-100}, config \texttt{en-ur}, \url{https://huggingface.co/datasets/Helsinki-NLP/opus-100}), a sample of the OPUS parallel collection \cite{tiedemann}. It has 753,913 training, 2,000 validation and 2,000 test pairs. The Hugging Face page lists the licence as unknown (the source texts carry their own licences), so I used the data for coursework only and did not commit it to GitHub. The test set contains many Quran verses, and some references look noisy. I cleaned the training pairs in this order, and the counts after each filter are in Table~\ref{t:stats}: empty pairs, duplicate pairs, length ratio above 3, sentences over 30 words, and targets without Urdu script. From the 431,215 clean pairs I sampled 80,000 (seed 42). Validation and test sets were left unfiltered.
+
+\section{Dataset Statistics}
+\begin{table}[h]\centering\caption{Dataset statistics (all from the notebook).}\label{t:stats}
+\footnotesize\begin{tabular}{@{}p{2.55cm}p{5.45cm}@{}}\toprule
+Property & Value\\\midrule
+Raw train pairs & 753,913; empty removed: 0\\
+Removed by filter & duplicates 29,505; ratio $>$3: 4,718; $>$30 words: 287,124; no Urdu: 1,351\\
+Clean pairs / used & 431,215 / 80,000\\
+Words per sentence (train) & EN mean 13.88, median 13; UR mean 16.04, median 15\\
+Word vocabulary & EN 42,326; UR 22,649\\
+Test OOV, words (full / 20k cap) & EN 5.94\% / 9.22\%; UR 4.28\% / 4.67\%\\
+Test \texttt{<unk>}, SentencePiece 8k & EN 0.0\%; UR 0.008\%\\
+Train / val / test & 80,000 / 2,000 / 2,000\\\bottomrule
+\end{tabular}\end{table}
+\begin{figure}[h]\centering\includegraphics[width=0.92\columnwidth]{figures/eda_lengths.png}
+\caption{EDA: sentence lengths of the 80,000 training pairs. Urdu sentences are a little longer than English ones.}\label{f:eda}\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised sequence-to-sequence translation. \textbf{Model 1} (trained by me): a bidirectional GRU encoder, Bahdanau attention and a GRU decoder, trained with teacher forcing \cite{bahdanau}. \textbf{Model 2}: pretrained MarianMT \texttt{Helsinki-NLP/opus-mt-en-ur} \cite{tiedemann2}, used without fine-tuning. Decoding for Model 1 is greedy or beam search ($k=4$). I chose SentencePiece BPE with 8,000 pieces per language \cite{kudo} instead of words, because word-level OOV on the test set is high (up to 9.22\% for English with a 20k vocabulary) while subwords give almost no unknown tokens.
+\subsection{Data Split Approach}
+I used the official OPUS-100 validation and test sets and a random 80,000-pair training subset (seed 42, also set for NumPy and PyTorch). The SentencePiece models were trained on the training subset only. Early stopping watches validation loss, and the test set was used once for evaluation. As a contamination check I counted test sentences that also occur in the full OPUS-100 training set: 33 of 2,000 sources and 0 identical pairs.
+\subsection{Parameter Settings}
+Training ran in PyTorch \cite{pt} on a Kaggle notebook with a Tesla T4 GPU: 188 s per epoch, 15.7 min in total. No hyperparameter search was run.
+\begin{table}[h]\centering\caption{Hyperparameter settings (fixed, not searched).}\label{t:hp}
+\scriptsize\begin{tabular}{@{}p{1.1cm}p{6.9cm}@{}}\toprule
+Model & Settings\\\midrule
+Model 1 & bi-GRU encoder, hidden 512, embeddings 256, vocab 8,000 per language, dropout 0.3, Adam, lr $10^{-3}$, batch 128, gradient clip 1.0, max 15 epochs, patience 3; 24,873,280 parameters; best epoch 2, stopped after epoch 5\\
+Model 2 & \texttt{opus-mt-en-ur}, beam 4, max length 128, batch 32 (decoding 157 s)\\\bottomrule
+\end{tabular}\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+Table~\ref{t:res} gives sacreBLEU \cite{post} (13a tokenisation, one reference) and chrF on the 2,000 test pairs. Figure~\ref{f:curves} shows the loss curves and BLEU by source length.
+\begin{table}[h]\centering\caption{Test-set results. Best value in bold.}\label{t:res}
+\footnotesize\begin{tabular}{@{}lcc@{}}\toprule
+System & BLEU & chrF\\\midrule
+Model 1 (GRU+attention), greedy & 5.47 & 21.92\\
+Model 1 (GRU+attention), beam $k=4$ & 6.65 & 22.99\\
+Model 2 (MarianMT), beam $k=4$ & \textbf{25.54} & \textbf{46.24}\\\bottomrule
+\end{tabular}\end{table}
+\begin{figure}[h]\centering
+\includegraphics[width=0.49\columnwidth]{figures/loss_curves.png}\hfill
+\includegraphics[width=0.49\columnwidth]{figures/bleu_by_length.png}
+\caption{Left: Model 1 loss; validation loss is lowest at epoch 2 (4.360) while training loss keeps falling. Right: BLEU by source-length bucket (1--5, 6--10, 11--20, 21+ words).}\label{f:curves}\end{figure}
+\begin{figure*}[t]\centering\includegraphics[width=0.64\textwidth]{figures/attention.png}
+\caption{Attention heat-maps of Model 1 (greedy) for two test sentences. The weights are diffuse and often fall on a single source word.}\label{f:att}\end{figure*}
+\begin{figure*}[t]\centering\includegraphics[width=0.86\textwidth]{figures/examples_4.png}
+\caption{Four of the ten examples (source, REF = reference, M1 = Model 1 beam, M2 = MarianMT). M2 repeats the reference for sentence 6 and nearly for 4 and 9. All ten are in the notebook and \texttt{examples.csv}.}\label{f:ex}\end{figure*}
+
+\subsection{Analysis}
+\textbf{Gap to the pretrained model.} MarianMT is 18.9 BLEU and 23.3 chrF points better. My model has 24.9M parameters but saw only 80,000 pairs and overfitted fast: validation loss was best at epoch 2 while training loss fell from 4.10 to 1.90 by epoch 5. OPUS-MT models are trained on much more data.
+
+\textbf{Contamination.} Only 33 test sources (1.65\%) appear in OPUS-100 training and no pair is identical, but MarianMT was trained on wider OPUS data. In my ten examples it reproduced the reference exactly for a Quran verse (sentence 6) and almost exactly for two more. I suspect part of its score is memorised text, but I did not measure the exact-match rate on all 2,000 sentences, so this is not proven.
+
+\textbf{Errors.} Model 1 mostly writes fluent Urdu with the wrong content (sentence 4 does not mention the slipper; sentence 6 invents a new subject). Repeated word trigrams occur in 20.65\% of greedy and 24.90\% of beam outputs, against 8.15\% for MarianMT, and untranslated Latin text in 3.25\%, 5.50\% and 1.40\%. \texttt{<unk>} is rare thanks to subwords. I did not count word-order errors, and they did not stand out in the ten examples.
+
+\textbf{Length and beam search.} MarianMT is steady across lengths (BLEU 24.75--27.93); Model 1 is best at 11--20 words (9.40 with beam). Beam search raised BLEU from 5.47 to 6.65 and was better on 860 sentences against 688 (452 ties), but it made outputs longer (length ratio 1.00 to 1.19), more repetitive, and worse for 1--5 words (5.28 to 4.26).
+
+\textbf{Limitations.} One run and seed, no tuning, 80k of 431k clean pairs, single noisy references (the first one is word-scrambled), test text unlike the 30-word training sentences, and no fine-tuning of MarianMT.
+
+\section{Conclusion}
+My GRU model trained in 15.7 minutes but overfitted after two epochs and reached only 6.65 BLEU, far below MarianMT (25.54), which may also have seen part of the test text. Beam search helped a little overall. Next I would use all 431k clean pairs, try a regularised Transformer, and measure exact-match contamination on the whole test set.
+
+\section*{AI Use Disclosure}
+I used Claude (Anthropic) for Task C1, to help write the notebook code (cleaning, SentencePiece tokenisation, the GRU encoder--decoder with attention, greedy and beam decoding, evaluation and plots) and to draft and polish the analysis, conclusion and wording of this report. The notebook cells and report sections that Claude helped with are the whole notebook and Sections 1--7. I ran the notebook myself on Kaggle (Tesla T4), fixed the Urdu font display, and checked every number against the saved notebook outputs. All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
+
+\begin{thebibliography}{9}\scriptsize\setlength{\itemsep}{0pt}
+\bibitem{zhang} B. Zhang, P. Williams, I. Titov and R. Sennrich, ``Improving massively multilingual neural machine translation and zero-shot translation,'' ACL, 2020. OPUS-100, Hugging Face \texttt{Helsinki-NLP/opus-100}.
+\bibitem{tiedemann} J. Tiedemann, ``Parallel data, tools and interfaces in OPUS,'' LREC, 2012.
+\bibitem{tiedemann2} J. Tiedemann and S. Thottingal, ``OPUS-MT: building open translation services for the world,'' EAMT, 2020.
+\bibitem{bahdanau} D. Bahdanau, K. Cho and Y. Bengio, ``Neural machine translation by jointly learning to align and translate,'' ICLR, 2015.
+\bibitem{kudo} T. Kudo and J. Richardson, ``SentencePiece,'' EMNLP (System Demonstrations), 2018.
+\bibitem{post} M. Post, ``A call for clarity in reporting BLEU scores,'' WMT, 2018 (sacreBLEU); M. Popovi\'c, ``chrF,'' WMT, 2015.
+\bibitem{pt} A. Paszke et al., ``PyTorch,'' NeurIPS, 2019; T. Wolf et al., ``Transformers,'' EMNLP (Demos), 2020.
+\end{thebibliography}
+\end{document}
