@@ -24,3 +24,6 @@ A2_Concrete_Strength/data/*
 # Python cache
 __pycache__/
 *.py[cod]
+
+*.lnk
+C3_starter/
