@@ -10,16 +10,18 @@
 
 | Pool | Task | Notebook | Report |
 |---|---|---|---|
-| A | A2: Concrete Compressive Strength | [Notebook](A2_Concrete_Strength/A2_notebook.ipynb) | [PDF](A2_Concrete_Strength/report/70177704_A2_Report.pdf) |
-| B | B3: Clothing Review Star Ratings | [Notebook](B3_Clothing_Reviews/B3_notebook.ipynb) | [PDF](B3_Clothing_Reviews/report/70177704_B3_Report.pdf) |
-| C | Not yet submitted | - | - |
+| A | A2: Concrete Compressive Strength (tabular regression) | [Notebook](A2_Concrete_Strength/A2_notebook.ipynb) | [PDF](A2_Concrete_Strength/report/70177704_A2_Report.pdf) |
+| B | B3: Clothing Review Star Ratings (text classification) | [Notebook](B3_Clothing_Reviews/B3_notebook.ipynb) | [PDF](B3_Clothing_Reviews/report/70177704_B3_Report.pdf) |
+| C | C3: Image Captioning, CNN encoder + LSTM decoder (Flickr8k) | [Notebook](C3_Image_Captioning/C3_notebook.ipynb) | [PDF](C3_Image_Captioning/report/70177704_C3_Report.pdf) |
 
 ## How to run (Windows, Python 3.11)
 
 1. `python -m venv .venv`
 2. `.venv\Scripts\activate`
 3. `pip install -r requirements.txt`
-4. B3 only: download the dataset as described in `B3_Clothing_Reviews/data/README.md`.
+4. B3 and C3: download the datasets as described in `B3_Clothing_Reviews/data/README.md` and `C3_Image_Captioning/data/README.md`. Datasets are not committed to this repository.
 5. `jupyter lab`, open a notebook and choose **Run > Restart Kernel and Run All Cells**.
 
-The random seed is 42. AI use is described in [AI_DISCLOSURE.md](AI_DISCLOSURE.md).
+C3 was run on a Kaggle Notebook with a Tesla T4 GPU (feature extraction about 3 minutes, training about 1 minute per model). It also runs on CPU, but much more slowly.
+
+The random seed is 42 in all tasks. AI use is described in [AI_DISCLOSURE.md](AI_DISCLOSURE.md).

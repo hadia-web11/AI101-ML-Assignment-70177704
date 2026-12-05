@@ -27,3 +27,9 @@ __pycache__/
 
 *.lnk
 C3_starter/
+# Large Flickr8k dataset
+C3_Image_Captioning/Images/
+C3_Image_Captioning/data/Images/
+C3_Image_Captioning/data/*.jpg
+C3_Image_Captioning/data/*.jpeg
+C3_Image_Captioning/data/*.png

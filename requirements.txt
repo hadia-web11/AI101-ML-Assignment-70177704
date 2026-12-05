@@ -7,3 +7,8 @@ jupyter
 ipykernel
 ucimlrepo
 certifi
+torch 
+torchvision
+nltk
+kagglehub
+pillow

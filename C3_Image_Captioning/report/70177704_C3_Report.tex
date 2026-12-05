@@ -1,0 +1,84 @@
+\input{pre.tex}
+\renewcommand{\dbltopfraction}{0.9}\renewcommand{\dblfloatpagefraction}{0.9}
+\begin{document}
+\head{Task C3: Image Captioning with a CNN Encoder and an LSTM Decoder}
+\begin{figure*}[!t]\centering\includegraphics[width=\textwidth]{fig1.png}\caption{EDA. Left: caption lengths (peak near 10 words). Right: 20 most frequent training words; ``a'' alone occurs 47,007 times, and ``dog'' (5,981) is the most frequent content word.}\end{figure*}
+\section{Introduction}
+Automatic image captioning describes a picture in one sentence and supports image search and accessibility tools \cite{vinyals}. We train two encoder--decoder captioners on Flickr8k, each pairing a frozen ImageNet CNN (ResNet-50 \cite{he} or EfficientNet-B0 \cite{tan}) with an LSTM decoder in the ``merge'' design, and compare greedy decoding with beam search ($k=3,5$). Main finding: EfficientNet-B0 with beam search ($k=5$) reached BLEU-4 of 0.1958 on 1,091 test images, 2.2$\times$ the 0.0871 of a nearest-neighbour retrieval baseline, but its captions are more generic than the references.
+\section{Problem Statement}
+Given an image $I$, generate a caption $w_1,\dots,w_T$ maximising $p(w_{1:T}\mid I)=\prod_t p(w_t\mid w_{<t},I)$. This is supervised sequence-to-sequence learning (image $\to$ text). Success is corpus BLEU-1 to BLEU-4 \cite{bleu} against the five reference captions of each test image. Constraints: a small dataset and BLEU rewarding word overlap, not meaning.
+\section{Dataset Used}
+Flickr8k \cite{hodosh}, Kaggle \texttt{adityajn105/flickr8k} (\url{https://www.kaggle.com/datasets/adityajn105/flickr8k}): 8,091 Flickr photographs, each with five human-written captions (40,455 in total). The Kaggle copy is listed under the CC0 1.0 (public domain) licence; the data are not committed to GitHub. Preprocessing: every image had a file and exactly five captions, so no rows were removed. Captions were lower-cased, apostrophes dropped, punctuation stripped, and \texttt{<start>}/\texttt{<end>} added. Words occurring fewer than 5 times in the training captions map to \texttt{<unk>}.
+\begin{figure*}[!t]\centering\includegraphics[width=0.86\textwidth]{fig3.png}\caption{Six test examples (three good, three poor) from EfficientNet-B0 with beam $k=5$, drawn at random (seed 42) from the 50 best and 50 worst sentence-BLEU-4 scores; one of five references shown.}\label{f:ex}\end{figure*}
+\section{Dataset Statistics}
+\begin{table}[h]\centering\footnotesize
+\caption{Dataset statistics (all from the notebook).}
+\begin{tabular}{@{}p{3.1cm}p{4.6cm}@{}}\toprule
+Property & Value\\\midrule
+Images / captions (cleaned) & 8,091 / 40,455\\
+Caption length (words) & mean 10.8, median 10, 95th pct 18, min 1, max 37\\
+Vocab (train): raw / freq$\ge$5 & 7,435 / 2,552 (+4 special = 2,556)\\
+Train tokens $\to$ \texttt{<unk>} & 8,220 of 324,903 (2.53\%)\\
+Missing values & 0\%\\
+Train / val / test images & 6,000 / 1,000 / 1,091\\
+Train / val / test captions & 30,000 / 5,000 / 5,455\\\bottomrule
+\end{tabular}\end{table}
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised image-to-text learning with teacher forcing. Encoder: frozen ImageNet CNN, features extracted once and cached (Model 1: ResNet-50, 2048-d; Model 2: EfficientNet-B0, 1280-d, the single variation). Decoder: image feature $\to$ dense layer; caption prefix $\to$ embedding $\to$ LSTM; the two are added, passed through a dense layer, and a softmax over the vocabulary predicts the next word \cite{tanti}. Baseline: each test image receives the first caption of its most similar training image (cosine similarity of ResNet-50 features); no training.
+\subsection{Data Split Approach}
+Split by image (6,000/1,000/1,091, seed 42) so all five captions of an image stay in one set; disjointness is asserted in code. The vocabulary comes from training captions only. Early stopping uses validation loss; the test set is used once for final evaluation. Seed 42 is set for Python, NumPy and PyTorch \cite{torch}.
+\subsection{Parameter Settings}
+No hyperparameter search was run; both models share the fixed settings in Table 2. Trained on a Kaggle Tesla T4; feature extraction took 151 s (ResNet-50) and 38 s (EfficientNet-B0). Beam search follows the structure of \cite{sgrvinod}.
+\begin{table}[h]\centering\footnotesize
+\caption{Hyperparameter settings (fixed, not searched).}
+\begin{tabular}{@{}p{1.25cm}p{2.7cm}p{3.7cm}@{}}\toprule
+Model & Architecture & Selected\\\midrule
+Model 1 & ResNet-50 + LSTM; 2,427,900 params & emb 256, hidden 256, dropout 0.5, Adam, lr $10^{-3}$, batch 64, clip 5; best epoch 8, 34 s\\
+Model 2 & EfficientNet-B0 + LSTM; 2,231,292 params & same; best epoch 7, 31 s\\
+Training & max 30 epochs & early stop, patience 4\\
+Decoding & greedy; beam $k=3,5$ & max length 22; no length normalisation\\\bottomrule
+\end{tabular}\end{table}
+\section{Results and Analysis}
+\subsection{Results}
+Table 3 reports all methods on the same 1,091 test images (cumulative corpus BLEU, NLTK, five references per image). Best validation loss was 2.818 (ResNet-50) and 2.806 (EfficientNet-B0); both curves turn upward after the best epoch (Fig.~\ref{f:loss}).
+\begin{table}[h]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Test-set results. Best value in bold. DW = distinct words, DC = distinct captions (refs: 3,359 DW). NN = nearest neighbour.}
+\begin{tabular}{@{}llccccrr@{}}\toprule
+Model & Decoding & B-1 & B-2 & B-3 & B-4 & DW & DC\\\midrule
+NN baseline & retr. & .4376 & .2523 & .1489 & .0871 & 1446 & 935\\
+ResNet-50 & greedy & .5466 & .3687 & .2444 & .1631 & 411 & 895\\
+ResNet-50 & beam 3 & .5828 & .3999 & .2710 & .1848 & 393 & 810\\
+ResNet-50 & beam 5 & .5876 & .4022 & .2715 & .1835 & 397 & 784\\
+EffNet-B0 & greedy & .5550 & .3800 & .2519 & .1653 & 439 & 937\\
+EffNet-B0 & beam 3 & .5883 & .4143 & .2865 & .1957 & 400 & 887\\
+EffNet-B0 & beam 5 & \textbf{.5978} & \textbf{.4228} & \textbf{.2909} & \textbf{.1958} & 384 & 855\\\bottomrule
+\end{tabular}\end{table}
+\begin{figure}[h]\centering\includegraphics[width=\columnwidth]{fig2.png}\caption{Training and validation cross-entropy loss per epoch for both models; early stopping at epochs 12 and 11.}\label{f:loss}\end{figure}
+\subsection{Analysis}
+
+\textit{Beam search.} Beam search raised BLEU for both encoders. ResNet-50 BLEU-4 rose from 0.1631 (greedy) to 0.1848 ($k=3$), then slipped to 0.1835 ($k=5$); EfficientNet-B0 rose from 0.1653 to 0.1957 and 0.1958, so a wider beam helps little beyond $k=3$. It also makes output more generic: for EfficientNet-B0 distinct words fell 439 $\to$ 384, distinct captions 937 $\to$ 855, mean length 11.05 $\to$ 9.36 words, and the top caption (``a dog runs through the grass'') went from 11 to 17 occurrences.
+
+\textit{Safe, repetitive captions.} The model is trained to maximise likelihood, so frequent patterns score highest, and dogs dominate the training vocabulary (Fig.~1). The best model uses only 384 distinct words against 3,359 in the references, i.e.\ about 11\%; the retrieval baseline uses 1,446 words yet scores lowest on BLEU, because its captions describe a different image.
+
+\textit{Errors.} For EfficientNet-B0 beam 5, 531 captions name a colour and 258 (48.6\%) share a colour word with at least one reference; 150 of 195 captions with a number or group word (76.9\%) agree with a reference. On gender, 54 of 448 ``male'' captions (12.1\%) and 64 of 252 ``female'' captions (25.4\%) contradict every reference that uses a gendered word. These are rough word-overlap counts. The poor examples in Fig.~\ref{f:ex} show wrong subjects and actions (a dog jumping through hoops described as a girl playing a flute; a painted cyclist as a woman in front of a crowd) even though the sentences are fluent.
+
+\textit{Encoders and baseline.} EfficientNet-B0 beats ResNet-50 at every beam setting despite a smaller feature vector (1280 vs.\ 2048) and a smaller decoder (2.23M vs.\ 2.43M parameters), though with one seed and one split we cannot tell whether a gap of 0.002--0.012 BLEU-4 is more than noise. Both learned models clearly beat retrieval (BLEU-4 0.0871).
+
+\textit{Limitations.} One seed and split; frozen encoders, no attention; small dataset; BLEU measures overlap, not meaning; the optional BLIP comparison was not run.
+\section{Conclusion}
+CNN--LSTM models produce sensible captions on Flickr8k, and EfficientNet-B0 with beam search ($k=5$) was best (BLEU-4 0.1958), clearly ahead of retrieval. Beam search improved BLEU but made captions shorter and more repetitive, and colour, counting and gender errors remain. Next I would add spatial attention, fine-tune the CNN, and compare against BLIP.
+\section*{AI Use Disclosure}
+I used Claude (Anthropic) for Task C3: it wrote the notebook code and the analysis helper statistics, tested the code on synthetic data, and helped draft and polish this report. I ran the notebook on Kaggle (Tesla T4) myself. I verified the content by checking every number in the tables and text against the saved notebook outputs. I take full responsibility for this work.
+\footnotesize\setlength{\parskip}{0pt}
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}
+\bibitem{hodosh} M. Hodosh, P. Young and J. Hockenmaier, ``Framing image description as a ranking task,'' JAIR, vol. 47, pp. 853--899, 2013. (Flickr8k; Kaggle: adityajn105/flickr8k)
+\bibitem{vinyals} O. Vinyals et al., ``Show and tell: a neural image caption generator,'' CVPR, 2015.
+\bibitem{tanti} M. Tanti, A. Gatt and K. Camilleri, ``Where to put the image in an image caption generator,'' Nat. Lang. Eng., 2018.
+\bibitem{he} K. He et al., ``Deep residual learning for image recognition,'' CVPR, 2016.
+\bibitem{tan} M. Tan and Q. Le, ``EfficientNet: rethinking model scaling for CNNs,'' ICML, 2019.
+\bibitem{bleu} K. Papineni et al., ``BLEU: a method for automatic evaluation of machine translation,'' ACL, 2002.
+\bibitem{torch} A. Paszke et al., ``PyTorch,'' NeurIPS, 2019; S. Bird et al., NLTK, 2009.
+\bibitem{sgrvinod} S. Vinodababu, ``a-PyTorch-Tutorial-to-Image-Captioning,'' GitHub (sgrvinod); beam-search structure adapted, code written for this assignment.
+\end{thebibliography}
+\end{document}
