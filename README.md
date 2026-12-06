@@ -21,6 +21,7 @@
 | Pool | Task | Notebook | Report |
 |------|------|----------|--------|
 | A | A1: Breast Cancer Diagnosis | [Notebook](A1_Breast_Cancer/A1_notebook.ipynb) | [PDF](A1_Breast_Cancer/report/70177704_A1_Report.pdf) |
+| A | A3: Dry Bean Variety Recognition | [Notebook](A3_Dry_Bean/A3_notebook.ipynb) | [PDF](A3_Dry_Bean/report/70177704_A3_Report.pdf) |
 | B | B1: Fake Job Postings | [Notebook](B1_Fake_Job_Postings/B1_notebook.ipynb) | [PDF](B1_Fake_Job_Postings/report/70177704_B1_Report.pdf) |
 | B | B2: Wine Reviews | [Notebook](B2_Wine_Reviews/B2_notebook.ipynb) | [PDF](B2_Wine_Reviews/report/70177704_B2_Report.pdf) |
 | C | C1: English-to-Urdu Translation | [Notebook](C1_English_Urdu_Translation/C1_notebook.ipynb) | [PDF](C1_English_Urdu_Translation/report/70177704_C1_Report.pdf) |
