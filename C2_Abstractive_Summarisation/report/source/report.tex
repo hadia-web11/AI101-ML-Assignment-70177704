@@ -1,0 +1,151 @@
+\documentclass[10pt,a4paper,twocolumn]{article}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage[a4paper,top=1.75cm,bottom=1.3cm,left=1.4cm,right=1.4cm,columnsep=0.6cm,headheight=12pt,headsep=0.35cm]{geometry}
+\usepackage{graphicx,booktabs,array,amsmath,amssymb,xcolor}
+\usepackage[font=small,labelfont=bf,skip=2pt]{caption}
+\usepackage{fancyhdr,titlesec,hyperref,microtype}
+\hypersetup{hidelinks}
+\titleformat{\section}{\normalsize\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{5pt}{2pt}
+\titlespacing*{\subsection}{0pt}{3pt}{1pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[C]{\footnotesize\bfseries THE UNIVERSITY OF LAHORE $\bullet$ DEPARTMENT OF INTELLIGENT SYSTEMS $\bullet$ AI-101 INTRODUCTION TO ARTIFICIAL INTELLIGENCE}
+\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{2pt}
+\setlength{\textfloatsep}{6pt}\setlength{\floatsep}{5pt}\setlength{\intextsep}{5pt}
+\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{0.95}
+\renewcommand{\normalsize}{\fontsize{10}{11.4}\selectfont}
+\emergencystretch=1em
+\begin{document}\normalsize
+\twocolumn[{%
+\begin{center}
+{\Large\bfseries Task C2: Abstractive Summarisation of BBC News\\[1pt] with a GRU Encoder--Decoder and a Fine-Tuned T5}\\[3pt]
+{\small Hadia Imran $|$ Roll No.\ 70177704 $|$ BSRAI, Section A\\
+Repository: \url{https://github.com/hadia-web11/AI101-ML-Assignment-70177704} $|$ Instructor: Dr.\ Muhammad Awais, AI Architect}
+\end{center}\vspace{2pt}
+\begin{center}
+\begin{minipage}[b]{0.49\textwidth}\centering
+\includegraphics[height=3.0cm]{figures/eda_lengths.png}\\[-1pt]{\footnotesize (a) Article and summary lengths}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.49\textwidth}\centering
+\includegraphics[height=3.0cm]{figures/loss_curves.pdf}\\[-1pt]{\footnotesize (b) Training and validation loss}
+\end{minipage}\\[1pt]
+\captionof{figure}{(a) Word-length distribution of the 20,000 training articles (left, capped at 1,500) and summaries (right, capped at 60). (b) Loss per epoch for both models; the dotted line marks the epoch that was kept (5 and 3).}\label{fig:eda}
+\end{center}\vspace{-4pt}}]
+
+\section{Introduction}
+A one-sentence summary helps readers decide quickly whether to read a news story. XSum asks for exactly that: its summaries are written by journalists and rarely copy the article, so the task needs real abstraction \cite{xsum}. I compared a Lead-1 baseline, a BiGRU encoder--decoder with attention trained from scratch on 20,000 BBC articles, and a fine-tuned \texttt{t5-small} \cite{t5}. The fine-tuned T5 scored best (ROUGE-1 31.71, ROUGE-2 10.17, ROUGE-L 24.80), but when I read its summaries most of them still contained details that are not in the article.
+
+\section{Problem Statement}
+The input is a BBC article (a sequence of words) and the output is a one-sentence summary. This is supervised sequence-to-sequence learning (text $\to$ text). Success is measured with ROUGE-1, ROUGE-2 and ROUGE-L F1 on 1,000 test articles. Constraints: abstractive references, long inputs (median 295 words) and a single GPU.
+
+\section{Dataset Used}
+XSum \cite{xsum} (Hugging Face \texttt{EdinburghNLP/xsum}) has 226,711 BBC articles with a one-sentence summary each (204,045 / 11,332 / 11,334 in the official train / validation / test splits). The summary is the article's own introductory sentence written by a journalist, and the article text is what remains. I have not verified a licence, so none is asserted (check the dataset card). The data are not in GitHub; \texttt{data/README.md} explains how to load them. Using seed 42 I drew 20,000 / 1,000 / 1,000 articles from the official splits, normalised whitespace and removed nothing else.
+
+\section{Dataset Statistics}
+Articles are long (mean 369.93, median 295, 95th percentile 920 words) and summaries short (mean 21.10, median 21, 95th percentile 29 words), a compression ratio of about 18 (Table~\ref{tab:stats}). Summaries are very abstractive: 82.76\% of their bigrams and 35.65\% of their unigrams do not occur in the article (83.51\% of bigrams for the test references).
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Dataset statistics (training subset unless stated).}\label{tab:stats}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & \textbf{Article} & \textbf{Summary}\\\midrule
+Length mean / median / P95 (words) & 369.93 / 295 / 920 & 21.10 / 21 / 29\\
+Compression ratio (mean per article) & \multicolumn{2}{c}{18.36 (ratio of means 17.53)}\\
+Novel unigrams / bigrams & \multicolumn{2}{c}{35.65\% / 82.76\%}\\
+Articles over 399 BPE pieces (test) & \multicolumn{2}{c}{49.5\% (median 396 pieces)}\\\midrule
+Train / validation / test articles & \multicolumn{2}{c}{20,000 / 1,000 / 1,000}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Five random test examples (seed 42): start of the article, reference (REF), Model 1 and Model 2. The number is the test index.}\label{tab:ex}
+\fontsize{7.5}{8.8}\selectfont
+\begin{tabular}{@{}c>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{3.7cm}@{}}
+\toprule
+\textbf{\#} & \textbf{Article (start)} & \textbf{REF} & \textbf{Model 1} & \textbf{Model 2}\\\midrule
+411 & The Louisiana governor, a likely contender for his party's presidential nomination in 2016, said a number of \ldots & Bobby Jindal is warning that the Republicans must stop being the ``stupid party''. & The Republican presidential candidate has said he is ``no excuse'' about the impact of the party's most important political parties. & In a speech in the US presidential election, Gov. John Jindal has said he is ``stupid'' and ``never thinks any gentleman will deny it''.\\
+521 & After centuries as a powerful medieval kingdom, Hungary was part of the Ottoman and then Habsburg empires from the 16th \ldots & Hungary traces its history back to the Magyars, an alliance of semi-nomadic tribes from southern Russia and the Black Sea coast that arrived in the region in the ninth century. & The Baham of the Year's most famous writ, has been captured by the European Union. & Hungary has become the first Eastern European country to gain economic freedom after the collapse of communism.\\
+660 & The interior ministry confirmed his replacement as Abdul Rahman Rahimi, former police chief in Balkh province. Gen \ldots & A new police chief has been installed in the Afghan capital, Kabul, ending days of confusion over the fate of incumbent Gen Zahir Zahir. & At least 26 people have been killed in a suspected jihadist attack in the US state of Congo, officials say. & Afghan police chief Abdul Rahman Rahimi has been appointed as the head of the counter crime department in Kabul.\\
+737 & Ukrainian President Petro Poroshenko had earlier called for a ``Day of Silence'', to make a widely-violated ceasefire \ldots & Ukrainian government forces and pro-Russian rebels in eastern Ukraine are observing a ceasefire after weeks of bitter fighting, officials say. & Russian President Vladimir Putin has said the Russian ambassador to Russia in Ukraine's eastern Ukraine crisis, Ukraine's defence ministry has said. & Ukraine's military says it will not renege on a pledge to give special status to rebel-held areas of Donetsk and Luhansk, the UN says.\\
+740 & The Conference Board's index of consumer attitudes fell by 8.3 points to 59.7 in March. The research group primarily \ldots & US consumer confidence fell sharply this month, a closely-watched report has suggested. & The US government has announced a new voluntary rate rise in the US, according to the US government. & Consumer attitudes in the US have fallen sharply, according to a study group.\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Methodology}
+\subsection{Learning Setting}
+This is supervised sequence-to-sequence learning. \textbf{Lead-1} outputs the first sentence of the article (split at the first \texttt{.}, \texttt{!} or \texttt{?} followed by a space). \textbf{Model 1} (trained by me) is a bidirectional GRU encoder with Bahdanau attention \cite{bahdanau} and a GRU decoder, trained with teacher forcing on a joint SentencePiece BPE vocabulary of 12,000 pieces \cite{sp}; articles are cut to 400 pieces and summaries to 40. It decodes greedily. \textbf{Model 2} is \texttt{t5-small} \cite{t5} fine-tuned with the prefix \texttt{summarize:}, decoded with beam search (4 beams) and \texttt{no\_repeat\_ngram\_size=3}.
+
+\subsection{Data Split Approach}
+Training, validation and test articles come from the official splits (seed 42; Python, NumPy and PyTorch also use seed 42). The BPE model was trained on the training subset only. Validation loss controls early stopping (Model 1, patience 3) and the choice of epoch (Model 2); the test set is used once for the final scores. I did not use cross-validation.
+
+\subsection{Parameter Settings}
+Table~\ref{tab:params} lists the settings; no hyperparameter search was run. Everything ran on a Kaggle Tesla T4 (fp32). Model 1 trained for 27.1 minutes (8 epochs of about 203 s) and Model 2 for 40.7 minutes (3 epochs of about 813 s); decoding the test set took 3 s and 63 s.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Hyperparameter settings (fixed, not searched).}\label{tab:params}
+\begin{tabular}{@{}p{1.5cm}p{3.2cm}p{3.3cm}@{}}
+\toprule
+ & \textbf{Model 1} & \textbf{Model 2}\\\midrule
+Architecture & BiGRU + Bahdanau attention; 34,093,280 parameters & \texttt{t5-small}; 60,506,624 parameters\\
+Input / output & 400 / 40 BPE pieces & 512 / 64 tokens\\
+Size & emb.\ 256, hidden 512, dropout 0.3 & pretrained\\
+Optimiser & Adam, lr $10^{-3}$, clip 1.0 & AdamW, lr $3\!\times\!10^{-4}$, decay 0.01, clip 1.0, linear, 5\% warm-up\\
+Batch & 64 & 8\\
+Epochs & max 15, patience 3 (ran 8, best 5) & 3 (best 3)\\
+Decoding & greedy & beam 4, no repeat of 3-grams\\\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+Table~\ref{tab:res} reports ROUGE F1 \cite{rouge} (stemming on) on the 1,000 test articles, the mean output length, and two error statistics: the share of outputs with a repeated word trigram, and a rough check for hallucination (the share of summaries with a number or capitalised word that never occurs in the article).
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Test-set results. Best value in bold (lowest for the last two columns). Words = mean words per summary; Rep.\ = repeated trigram; Ent.\ = unsupported number or capitalised word.}\label{tab:res}
+\begin{tabular}{@{}lccccrr@{}}
+\toprule
+\textbf{System} & \textbf{R-1} & \textbf{R-2} & \textbf{R-L} & \textbf{Words} & \textbf{Rep.} & \textbf{Ent.}\\\midrule
+Lead-1 & 16.76 & 1.62 & 12.36 & 21.10 & 0.4\% & \textbf{28.0\%}\\
+Model 1 (GRU) & 21.49 & 4.61 & 17.42 & 20.27 & 24.5\% & 70.4\%\\
+Model 2 (T5) & \textbf{31.71} & \textbf{10.17} & \textbf{24.80} & 17.41 & \textbf{0.0\%} & 33.2\%\\
+Reference & -- & -- & -- & 21.00 & 0.1\% & 65.0\%\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Analysis}
+\textbf{Why is Lead-1 weak?} Its ROUGE-2 is only 1.62. XSum summaries are abstractive: 83.5\% of the bigrams in the test references are not in the article, and only 16.5\% of the reference words occur in the first sentence. The article also leaves out the introductory sentence that became the summary \cite{xsum}, so its first sentence often misses the point (in example 521 of Table~\ref{tab:ex} it is about Ottoman rule, while the reference is about the Magyars).
+
+\textbf{Model 1 versus Model 2.} Model 2 is better by 10.2 ROUGE-1 and 5.6 ROUGE-2 points, and Model 1 still beats Lead-1 (21.49 vs.\ 16.76). Model 1 learned from only 20,000 articles and overfit: training loss kept falling (3.66 to 2.92 after epoch 5) while validation loss rose from 4.598, so I kept epoch 5. Its output is fluent but often unrelated, for example ``a suspected jihadist attack in the US state of Congo'' for an article about an Afghan police chief (example 660).
+
+\textbf{Hallucination in Model 2.} I read 20 Model 2 summaries (test indices drawn with seed 43) against their articles and judged 17 of them (85\%) to contain at least one fact that is not in the article. Examples: ``Texas Senator Marco Rubio'' (the article says Florida), a hat-trick credited to Ibrahimovic (it was Ronaldo), ``the creator of The Forerunner Christian Church'' for the actor Angus T.\ Jones, and an opera ``to be broadcast on the BBC'' although the reference says the broadcast was cancelled. Only the summaries about the cleaner's suspension, the flight diversions and the Independent malware attack seemed faithful. This agrees with \cite{maynez}, who found hallucinations in most XSum summaries from neural systems. My automatic check flags only 33.2\% of Model 2 summaries, because many wrong facts are built from words that do occur in the article.
+
+\textbf{Truncation and repetition.} 49.5\% of test articles are longer than the 399 pieces Model 1 can read. The share of reference words found in the article falls from 61.0\% (full article) to 57.7\% (first 400 pieces), a loss of 3.4 points, so truncation costs a little but is not the main problem. Model 1 repeats a word trigram in 24.5\% of its outputs (``a injury injury injury injury'', ``Northern Ireland's Northern Ireland''), against 0.0\% for Model 2 and 0.1\% for the references. Part of this is by design: Model 2 forbids repeated trigrams and Model 1 uses plain greedy decoding, and its attention has no coverage mechanism, so it can keep attending to the same words. Model 2's summaries are also shorter (17.41 words vs.\ 21.00 for the references).
+
+\textbf{Limitations.} One run and one seed; a small training set and one small pretrained model; ROUGE measures overlap, not truth; the entity check is crude; and my reading covers only 20 summaries, judged from the first 900 characters of each article that the notebook printed.
+
+\section{Conclusion}
+The fine-tuned \texttt{t5-small} clearly beat Lead-1 and my GRU model (ROUGE-1 31.71 vs.\ 16.76 and 21.49), but most of its summaries still contain invented details. The GRU overfits and repeats itself. Next I would train for longer, measure faithfulness with BERTScore or a factuality metric, and try a larger pretrained model.
+
+\section*{AI Use Disclosure}
+I used Claude (Anthropic) for Task C2. It wrote the notebook code (data sampling, statistics, both models and the evaluation) and helped draft and polish this report, including the analysis, the conclusion and a first reading of the 20 Model 2 summaries, which I then checked. The following parts were generated or substantially assisted by AI: all notebook code cells and the report text (Sections 1--7). I ran the notebook myself on Kaggle (Tesla T4), and every number in this report comes from its saved outputs, which I checked against the tables and text. I take full responsibility for this work.
+
+\begin{thebibliography}{9}\footnotesize
+\setlength{\itemsep}{0pt}
+\bibitem{xsum} S. Narayan, S. B. Cohen and M. Lapata, ``Don't give me the details, just the summary! Topic-aware convolutional neural networks for extreme summarization,'' EMNLP, 2018 (XSum; Hugging Face \texttt{EdinburghNLP/xsum}).
+\bibitem{t5} C. Raffel et al., ``Exploring the limits of transfer learning with a unified text-to-text transformer,'' \emph{JMLR}, vol.~21, 2020.
+\bibitem{maynez} J. Maynez, S. Narayan, B. Bohnet and R. McDonald, ``On faithfulness and factuality in abstractive summarization,'' ACL, 2020.
+\bibitem{bahdanau} D. Bahdanau, K. Cho and Y. Bengio, ``Neural machine translation by jointly learning to align and translate,'' ICLR, 2015.
+\bibitem{sp} T. Kudo and J. Richardson, ``SentencePiece: a simple and language independent subword tokenizer,'' EMNLP, 2018.
+\bibitem{rouge} C.-Y. Lin, ``ROUGE: a package for automatic evaluation of summaries,'' 2004 (\texttt{rouge-score} package).
+\bibitem{libs} A. Paszke et al., ``PyTorch,'' NeurIPS, 2019; T. Wolf et al., ``Transformers: state-of-the-art natural language processing,'' EMNLP (Demos), 2020.
+\end{thebibliography}
+\end{document}
