@@ -14,6 +14,7 @@
       A2: Concrete Compressive Strength (tabular regression) | [Notebook](A2_Concrete_Strength/A2_notebook.ipynb) | [PDF](A2_Concrete_Strength/report/70177704_A2_Report.pdf) |
       A3 | Dry Bean Variety Recognition | notebook `A3_Dry_Bean/A3_notebook.ipynb` | report `A3_Dry_Bean/report/70177704_A3_Report.pdf`
 | B | B1 Fake Job Postings (bonus) | B1_Fake_Job_Postings/B1_notebook.ipynb | B1_Fake_Job_Postings/report/70177704_B1_Report.pdf
+      B2 Wine Reviews (bonus) | B2_Wine_Reviews/B2_notebook.ipynb | B2_Wine_Reviews/report/70177704_B2_Report.pdf
       B3: Clothing Review Star Ratings (text classification) | [Notebook](B3_Clothing_Reviews/B3_notebook.ipynb) | [PDF](B3_Clothing_Reviews/report/70177704_B3_Report.pdf) |
 
 | C | C1 English-to-Urdu Translation | `C1_English_Urdu_Translation/C1_notebook.ipynb` | `C1_English_Urdu_Translation/report/70177704_C1_Report.pdf` |
