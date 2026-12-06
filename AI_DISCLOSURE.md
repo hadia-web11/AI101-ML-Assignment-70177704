@@ -32,6 +32,11 @@ I used Google Antigravity (Gemini 4 Hydrogen) and Claude (Anthropic). Antigravit
 I used Claude (Anthropic) for Task C1, to help write the notebook code (cleaning, SentencePiece tokenisation, the GRU encoder-decoder with Bahdanau attention, greedy and beam decoding, evaluation and plots) and to draft and polish the analysis, conclusion and wording of the report. The notebook cells and report sections that Claude helped with is the whole code. I ran the notebook myself on Kaggle (Tesla T4), fixed the Urdu font display, and checked every number in the report against the saved notebook outputs. All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
 
 
+## Task C2
+
+I used Claude (Anthropic) for Task C2. It wrote the notebook code (data sampling, statistics, both models and the evaluation) and helped draft and polish this report, including the analysis, the conclusion and a first reading of the 20 Model 2 summaries, which I then checked. The following parts were generated or substantially assisted by AI: all notebook code cells and the report text (Sections 1–7). I ran the notebook myself on Kaggle (Tesla T4), and every number in this report comes from its saved outputs, which I checked against the tables and text. I take full responsibility for this work.
+
+
 ## Task C3
 
 I used Claude (Anthropic) for Task C3: it wrote the notebook code and the analysis helper statistics, tested the code on synthetic

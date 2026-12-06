@@ -20,4 +20,12 @@ sentencepiece
 sacrebleu           
 arabic-reshaper    
 python-bidi 
-lightgbm        
+lightgbm  
+torch
+transformers
+datasets
+sentencepiece
+rouge-score
+protobuf
+
+      
