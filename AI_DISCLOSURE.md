@@ -29,7 +29,7 @@ I used Google Antigravity (Gemini 4 Hydrogen) and Claude (Anthropic). Antigravit
 
 ## Task C1 (English-to-Urdu Neural Machine Translation)
 
-I used Claude (Anthropic) for Task C1, to help write the notebook code (cleaning, SentencePiece tokenisation, the GRU encoder-decoder with Bahdanau attention, greedy and beam decoding, evaluation and plots) and to draft and polish the analysis, conclusion and wording of the report. The notebook cells and report sections that Claude helped with is the whole code I ran the notebook myself on Kaggle (Tesla T4), fixed the Urdu font display, and checked every number in the report against the saved notebook outputs. All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
+I used Claude (Anthropic) for Task C1, to help write the notebook code (cleaning, SentencePiece tokenisation, the GRU encoder-decoder with Bahdanau attention, greedy and beam decoding, evaluation and plots) and to draft and polish the analysis, conclusion and wording of the report. The notebook cells and report sections that Claude helped with is the whole code. I ran the notebook myself on Kaggle (Tesla T4), fixed the Urdu font display, and checked every number in the report against the saved notebook outputs. All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
 
 
 ## Task C3
