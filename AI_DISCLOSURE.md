@@ -19,6 +19,8 @@ I used Claude (Anthropic) and GPT for Task A3, to help write the notebook code a
 
 I used Claude (Anthropic) to help write the code of this notebook (data loading, EDA, features, models, ablation) and to draft the Analysis, Conclusion and this disclosure from the outputs of my own run. The following parts were generated or substantially assisted by AI: all notebook code cells. I verified this content by running the whole notebook myself, checking every number in the text against the printed outputs, and reading the code so that I can explain it. All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
 
+## Task B2
+I used Claude (Anthropic) to help write the code of this notebook (data loading, EDA, features, models, ablation, de-duplication experiment) and to draft the Analysis, Conclusion and this disclosure from the outputs of my own run. The following parts were generated or substantially assisted by AI: all notebook code cells and the wording of analysis and conclusion of this report. I verified this content by running the whole notebook myself, checking every number in the text against the printed outputs, and reading the code so that I can explain it. All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work
 
 ## Task B3
 
