@@ -25,7 +25,7 @@
 | B | B1: Fake Job Postings | [Notebook](B1_Fake_Job_Postings/B1_notebook.ipynb) | [PDF](B1_Fake_Job_Postings/report/70177704_B1_Report.pdf) |
 | B | B2: Wine Reviews | [Notebook](B2_Wine_Reviews/B2_notebook.ipynb) | [PDF](B2_Wine_Reviews/report/70177704_B2_Report.pdf) |
 | C | C1: English-to-Urdu Translation | [Notebook](C1_English_Urdu_Translation/C1_notebook.ipynb) | [PDF](C1_English_Urdu_Translation/report/70177704_C1_Report.pdf) |
-
+| C | C2: Abstractive Summarisation (XSum) | [Notebook](C2_Abstractive_Summarisation/C2_notebook.ipynb) | [PDF](C2_Abstractive_Summarisation/report/70177704_C2_Report.pdf) |
 
 
 ## How to run (Windows, Python 3.11)
@@ -33,7 +33,7 @@
 1. `python -m venv .venv`
 2. `.venv\Scripts\activate`
 3. `pip install -r requirements.txt`
-4. B1, B3 and C3: download the datasets as described in `B1_Fake_Job_Postings/data/README.md`, `B3_Clothing_Reviews/data/README.md` and `C3_Image_Captioning/data/README.md`. Datasets are not committed to this repository.
+4. B1, B2, B3, C1, C2 and C3: download or load the datasets as described in the `data/README.md` file inside each task folder. A1 loads its data from scikit-learn, and A2 and A3 load their data as described in their notebooks. Datasets are not committed to this repository.
 5. `jupyter lab`, open a notebook and choose **Run > Restart Kernel and Run All Cells**.
 
 C3 was run on a Kaggle Notebook with a Tesla T4 GPU (feature extraction about 3 minutes, training about 1 minute per model). It also runs on CPU, but much more slowly.
